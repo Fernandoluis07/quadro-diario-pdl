@@ -1646,5 +1646,13 @@
     "nf_pendente_faturamento": 1,
     "reservas_pendentes": 43,
     "pendencias_atendimento_linhas": 207
+  },
+  "2026-11-27": {
+    "notas_aguardando_lancamento": 0,
+    "devolucao": 0,
+    "scanner_documentos": 0,
+    "nf_pendente_faturamento": 0,
+    "reservas_pendentes": 33,
+    "pendencias_atendimento_linhas": 125
   }
 }
