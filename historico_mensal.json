@@ -4104,5 +4104,103 @@
         }
       }
     }
+  },
+  "2026-12": {
+    "linhas_atendidas_mes": 26,
+    "valor_atendido_mes": -3735.74,
+    "reservas_mes": 22,
+    "ordens_mes": 4,
+    "intercompany_mes": 0,
+    "transferencias_mes": 0,
+    "diversos_mes": 0,
+    "top5_centro_custo": [
+      {
+        "centro_custo": "2003UTL",
+        "qtd": 10
+      },
+      {
+        "centro_custo": "2003REC",
+        "qtd": 8
+      },
+      {
+        "centro_custo": "2003LAB",
+        "qtd": 3
+      },
+      {
+        "centro_custo": "2003ALM",
+        "qtd": 1
+      }
+    ],
+    "notas_recebidas_mes": 54,
+    "valor_recebido_mes": 289601.19,
+    "inventario_rotativo_mes": 97,
+    "estornos_qtd_mes": 0,
+    "estornos_valor_mes": 0.0,
+    "comparativo": {
+      "D009": {
+        "linhas_atendidas": 26,
+        "notas_recebidas": 54,
+        "estornos_qtd": 0,
+        "inventario_rotativo": 97,
+        "valor_atendido": 3735.74,
+        "valor_estornado": 0.0,
+        "valor_recebido": 289601.19,
+        "diario": {
+          "linhas_atendidas": [
+            26
+          ],
+          "notas_recebidas": [
+            54
+          ],
+          "estornos_qtd": [
+            0
+          ],
+          "inventario_rotativo": [
+            97
+          ],
+          "valor_atendido": [
+            3735.74
+          ],
+          "valor_estornado": [
+            0.0
+          ],
+          "valor_recebido": [
+            289601.19
+          ]
+        }
+      },
+      "D016": {
+        "linhas_atendidas": 0,
+        "notas_recebidas": 1,
+        "estornos_qtd": 0,
+        "inventario_rotativo": 2,
+        "valor_atendido": 0.0,
+        "valor_estornado": 0.0,
+        "valor_recebido": 71449.66,
+        "diario": {
+          "linhas_atendidas": [
+            0
+          ],
+          "notas_recebidas": [
+            1
+          ],
+          "estornos_qtd": [
+            0
+          ],
+          "inventario_rotativo": [
+            2
+          ],
+          "valor_atendido": [
+            0.0
+          ],
+          "valor_estornado": [
+            0.0
+          ],
+          "valor_recebido": [
+            71449.66
+          ]
+        }
+      }
+    }
   }
 }
