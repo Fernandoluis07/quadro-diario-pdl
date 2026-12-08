@@ -2402,5 +2402,26 @@
     "inventario_rotativo_d009": 70,
     "inventario_rotativo_d016": 0,
     "intercompany": 0
+  },
+  "2026-12-04": {
+    "linhas_atendidas_d009": 43,
+    "linhas_atendidas_d016": 0,
+    "estornos_d009": 0,
+    "estornos_d016": 0,
+    "recebimentos_d009": 0,
+    "recebimentos_d016": 0,
+    "inventario_rotativo_d009": 41,
+    "inventario_rotativo_d016": 0,
+    "intercompany": 0
+  },
+  "2026-12-05": {
+    "linhas_atendidas_d009": 19,
+    "linhas_atendidas_d016": 0,
+    "estornos_d009": 0,
+    "estornos_d016": 0,
+    "recebimentos_d009": 0,
+    "recebimentos_d016": 0,
+    "inventario_rotativo_d009": 19,
+    "inventario_rotativo_d016": 0
   }
 }
