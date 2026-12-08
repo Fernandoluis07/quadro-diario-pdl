@@ -22075,7 +22075,29 @@
       "corrigida_em": null,
       "categoria": "nao-bipado",
       "divergencia": "Não bipado"
+    },
+    {
+      "id": "2026-12-07|807285|1869",
+      "data": "07/12/2026",
+      "data_iso": "2026-12-07",
+      "codigo": "807285",
+      "descricao": "CORREIA TRANSMISSAO BB105K  GATES",
+      "un": "PEC",
+      "tipo_mov": "261",
+      "responsavel": "Luiz Sergio",
+      "resp_tipo": "",
+      "matricula": "1869",
+      "saldo_sistema": 241.0,
+      "saldo_contado": 251.0,
+      "end_sistema": "0200214401",
+      "end_bipado": null,
+      "bipado_por": "LUIZ SOUZA",
+      "status": "aberta",
+      "detectada_em": "2026-12-08T07:17:52",
+      "corrigida_em": null,
+      "categoria": "positivo",
+      "divergencia": "+10"
     }
   ],
-  "ultimo_dia_auditado": "2026-12-05"
+  "ultimo_dia_auditado": "2026-12-07"
 }
