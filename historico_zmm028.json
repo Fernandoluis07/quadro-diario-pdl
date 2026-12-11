@@ -2176,5 +2176,22 @@
     "materiais_nunca_movimentados_valor_total": 6134853.98,
     "materiais_nunca_movimentados_pct_valor_vb": 33.91,
     "materiais_nunca_movimentados_pct_distribuicao": 18.29
+  },
+  "2026-12-10": {
+    "itens_estoque_com_saldo": 5170,
+    "itens_mrp_saldo_zero": 238,
+    "valor_estoque_total": 27213564.02,
+    "itens_sem_endereco": 0,
+    "total_materiais_vb_d009": 2882,
+    "materiais_abaixo_estoque_minimo_qtd": 448,
+    "materiais_abaixo_estoque_minimo_valor_total": -1502932.01,
+    "materiais_abaixo_estoque_minimo_pct_valor_vb": 8.37,
+    "materiais_acima_estoque_maximo_qtd": 1086,
+    "materiais_acima_estoque_maximo_valor_total": 4565645.44,
+    "materiais_acima_estoque_maximo_pct_valor_vb": 25.41,
+    "materiais_nunca_movimentados_qtd": 526,
+    "materiais_nunca_movimentados_valor_total": 6132427.58,
+    "materiais_nunca_movimentados_pct_valor_vb": 34.13,
+    "materiais_nunca_movimentados_pct_distribuicao": 18.25
   }
 }
