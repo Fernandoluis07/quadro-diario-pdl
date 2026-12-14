@@ -492,3 +492,21 @@ def test_congelar_fim_de_semana_grava_so_os_8_da_mb51(tmp_path):
     with pytest.raises(congelar.DiaJaCongeladoError):
         congelar.congelar_fim_de_semana(repo_root=repo_root, index_path=index_path, data_ref=datetime.date(2026, 8, 15),
                                         entrada_mb51=entrada)
+
+
+def test_gravar_texto_troca_o_arquivo_inteiro_e_nao_deixa_tmp(tmp_path, monkeypatch):
+    """Gravação atômica: se a escrita quebrar no meio, o arquivo antigo continua inteiro."""
+    from backend import congelar as cg
+    alvo = tmp_path / "x.json"
+    alvo.write_text('{"ok": 1}', encoding="utf-8")
+    cg.gravar_texto(str(alvo), '{"ok": 2}')
+    assert alvo.read_text(encoding="utf-8") == '{"ok": 2}' and not (tmp_path / "x.json.tmp").exists()
+
+    def quebra(*a, **k):
+        raise OSError("rede caiu")
+    monkeypatch.setattr(cg.os, "replace", quebra)
+    try:
+        cg.gravar_texto(str(alvo), '{"ok": 3, "cortado')
+    except OSError:
+        pass
+    assert alvo.read_text(encoding="utf-8") == '{"ok": 2}'

@@ -594,15 +594,14 @@ def constante_site(estado: dict, agora: datetime.datetime) -> dict:
 
 def gravar(repo_root: str, index_path: str, estado: dict, agora: datetime.datetime) -> list[str]:
     """checklist_bipagem.json + constante CHECKLIST_BIPAGEM no index.html, do MESMO dict."""
-    from .congelar import _salvar_json, atualizar_constante_historico_js
+    from .congelar import _salvar_json, atualizar_constante_historico_js, gravar_texto
 
     caminho = os.path.join(repo_root, ARQUIVO_ESTADO)
     with open(index_path, "r", encoding="utf-8") as f:
         html = f.read()
     html = atualizar_constante_historico_js(html, CONSTANTE_JS, constante_site(estado, agora))
     _salvar_json(caminho, estado)
-    with open(index_path, "w", encoding="utf-8") as f:
-        f.write(html)
+    gravar_texto(index_path, html)
     return [caminho, index_path]
 
 

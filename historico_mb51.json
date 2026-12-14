@@ -2360,20 +2360,20 @@
     "inventario_rotativo_d016": 0
   },
   "2026-11-30": {
-    "linhas_atendidas_d009": 60,
+    "linhas_atendidas_d009": 61,
     "linhas_atendidas_d016": 0,
     "estornos_d009": 0,
     "estornos_d016": 0,
     "recebimentos_d009": 1,
     "recebimentos_d016": 0,
-    "inventario_rotativo_d009": 57,
+    "inventario_rotativo_d009": 58,
     "inventario_rotativo_d016": 0,
     "intercompany": 0
   },
   "2026-12-01": {
     "linhas_atendidas_d009": 26,
     "linhas_atendidas_d016": 0,
-    "estornos_d009": 0,
+    "estornos_d009": 1,
     "estornos_d016": 0,
     "recebimentos_d009": 54,
     "recebimentos_d016": 1,
@@ -2438,7 +2438,7 @@
   "2026-12-08": {
     "linhas_atendidas_d009": 63,
     "linhas_atendidas_d016": 0,
-    "estornos_d009": 12,
+    "estornos_d009": 13,
     "estornos_d016": 1,
     "recebimentos_d009": 0,
     "recebimentos_d016": 0,
@@ -2478,5 +2478,25 @@
     "inventario_rotativo_d009": 64,
     "inventario_rotativo_d016": 0,
     "intercompany": 0
+  },
+  "2026-12-12": {
+    "linhas_atendidas_d009": 0,
+    "linhas_atendidas_d016": 0,
+    "estornos_d009": 0,
+    "estornos_d016": 0,
+    "recebimentos_d009": 2,
+    "recebimentos_d016": 0,
+    "inventario_rotativo_d009": 2,
+    "inventario_rotativo_d016": 0
+  },
+  "2026-12-13": {
+    "linhas_atendidas_d009": 0,
+    "linhas_atendidas_d016": 0,
+    "estornos_d009": 0,
+    "estornos_d016": 0,
+    "recebimentos_d009": 56,
+    "recebimentos_d016": 3,
+    "inventario_rotativo_d009": 60,
+    "inventario_rotativo_d016": 3
   }
 }

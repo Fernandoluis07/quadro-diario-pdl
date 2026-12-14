@@ -168,9 +168,18 @@ def _carregar_json(caminho: str) -> dict:
         return json.load(f)
 
 
+def gravar_texto(caminho: str, texto: str) -> None:
+    """Grava num .tmp ao lado e só então troca pelo arquivo final (os.replace é atômico). Uma
+    gravação interrompida no meio (janela fechada, rede caiu) deixa o arquivo antigo inteiro —
+    em 10/12/2026 o checklist_bipagem.json ficou cortado ao meio e travou o push por 4 dias."""
+    tmp = caminho + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(texto)
+    os.replace(tmp, caminho)
+
+
 def _salvar_json(caminho: str, dados: dict) -> None:
-    with open(caminho, "w", encoding="utf-8") as f:
-        json.dump(dict(sorted(dados.items())), f, ensure_ascii=False, indent=2)
+    gravar_texto(caminho, json.dumps(dict(sorted(dados.items())), ensure_ascii=False, indent=2))
 
 
 # ---- Constantes HISTORICO_* embutidas no index.html --------------------------
@@ -213,8 +222,7 @@ def remover_dia(repo_root: str, index_path: str, data_iso: str) -> list[str]:
 
     for nome, c in caminhos.items():
         _salvar_json(c, historicos[nome])
-    with open(index_path, "w", encoding="utf-8") as f:
-        f.write(html)
+    gravar_texto(index_path, html)
     return [os.path.basename(c) for c in caminhos.values()] + [os.path.basename(index_path)]
 
 
@@ -412,8 +420,7 @@ def congelar_dia(
     html_novo = atualizar_painel_pontos_avisos(html_novo, pontos_atencao, avisos_importantes)
     html_novo = atualizar_painel_datas_importantes(html_novo, datas_importantes)
 
-    with open(index_path, "w", encoding="utf-8") as f:
-        f.write(html_novo)
+    gravar_texto(index_path, html_novo)
 
     return {
         "data": data_iso,
@@ -451,8 +458,7 @@ def congelar_fim_de_semana(
     with open(index_path, "r", encoding="utf-8") as f:
         html_novo = f.read()
     html_novo = atualizar_constante_historico_js(html_novo, "HISTORICO_MB51", historico_mb51)
-    with open(index_path, "w", encoding="utf-8") as f:
-        f.write(html_novo)
+    gravar_texto(index_path, html_novo)
 
     return {
         "data": data_iso,
