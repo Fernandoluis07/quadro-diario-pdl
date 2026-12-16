@@ -4106,17 +4106,17 @@
     }
   },
   "2026-12": {
-    "linhas_atendidas_mes": 518,
-    "valor_atendido_mes": -655446.55,
-    "reservas_mes": 364,
-    "ordens_mes": 112,
+    "linhas_atendidas_mes": 550,
+    "valor_atendido_mes": -659341.45,
+    "reservas_mes": 385,
+    "ordens_mes": 123,
     "intercompany_mes": 14,
     "transferencias_mes": 28,
     "diversos_mes": 0,
     "top5_centro_custo": [
       {
         "centro_custo": "2003PRD",
-        "qtd": 83
+        "qtd": 91
       },
       {
         "centro_custo": "2003REC",
@@ -4128,27 +4128,27 @@
       },
       {
         "centro_custo": "2003MEC",
-        "qtd": 33
+        "qtd": 43
       },
       {
         "centro_custo": "2003LAB",
         "qtd": 27
       }
     ],
-    "notas_recebidas_mes": 149,
-    "valor_recebido_mes": 907406.88,
-    "inventario_rotativo_mes": 597,
+    "notas_recebidas_mes": 160,
+    "valor_recebido_mes": 946531.26,
+    "inventario_rotativo_mes": 685,
     "estornos_qtd_mes": 31,
     "estornos_valor_mes": 88512.28,
     "comparativo": {
       "D009": {
-        "linhas_atendidas": 518,
-        "notas_recebidas": 149,
+        "linhas_atendidas": 550,
+        "notas_recebidas": 160,
         "estornos_qtd": 31,
-        "inventario_rotativo": 597,
-        "valor_atendido": 655446.55,
+        "inventario_rotativo": 685,
+        "valor_atendido": 659341.45,
         "valor_estornado": 88512.28,
-        "valor_recebido": 907406.88,
+        "valor_recebido": 946531.26,
         "diario": {
           "linhas_atendidas": [
             26,
@@ -4164,7 +4164,8 @@
             64,
             0,
             0,
-            39
+            39,
+            32
           ],
           "notas_recebidas": [
             54,
@@ -4180,6 +4181,7 @@
             2,
             2,
             56,
+            11,
             11
           ],
           "estornos_qtd": [
@@ -4196,7 +4198,8 @@
             8,
             0,
             0,
-            4
+            4,
+            0
           ],
           "inventario_rotativo": [
             97,
@@ -4212,7 +4215,8 @@
             64,
             2,
             60,
-            45
+            45,
+            88
           ],
           "valor_atendido": [
             3735.74,
@@ -4228,7 +4232,8 @@
             101511.92,
             0.0,
             0.0,
-            26290.33
+            26290.33,
+            3894.9
           ],
           "valor_estornado": [
             0.0,
@@ -4244,7 +4249,8 @@
             32048.09,
             0.0,
             0.0,
-            619.7
+            619.7,
+            0.0
           ],
           "valor_recebido": [
             289601.19,
@@ -4260,7 +4266,8 @@
             3066.89,
             30797.66,
             466626.39,
-            44387.11
+            44387.11,
+            39124.38
           ]
         }
       },
@@ -4287,6 +4294,7 @@
             0,
             0,
             0,
+            0,
             0
           ],
           "notas_recebidas": [
@@ -4303,7 +4311,8 @@
             0,
             0,
             3,
-            2
+            2,
+            0
           ],
           "estornos_qtd": [
             0,
@@ -4314,6 +4323,7 @@
             0,
             0,
             1,
+            0,
             0,
             0,
             0,
@@ -4335,9 +4345,11 @@
             0,
             0,
             3,
-            2
+            2,
+            0
           ],
           "valor_atendido": [
+            0.0,
             0.0,
             0.0,
             0.0,
@@ -4367,6 +4379,7 @@
             0.0,
             0.0,
             0.0,
+            0.0,
             0.0
           ],
           "valor_recebido": [
@@ -4383,7 +4396,8 @@
             0.0,
             0.0,
             40878.89,
-            40569.59
+            40569.59,
+            0.0
           ]
         }
       }
