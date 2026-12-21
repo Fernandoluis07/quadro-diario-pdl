@@ -26084,5 +26084,22 @@
       "861678": 1,
       "803505": 1
     }
+  },
+  "2026-12-19": {
+    "linhas_atendidas_d009": {},
+    "estornos_d009": {},
+    "recebimentos_d009": {
+      "000005123-1": 1
+    },
+    "inventario_rotativo_d009": {
+      "200280": 1,
+      "250001": 1,
+      "200224": 1,
+      "812697": 1
+    },
+    "linhas_atendidas_d016": {},
+    "estornos_d016": {},
+    "recebimentos_d016": {},
+    "inventario_rotativo_d016": {}
   }
 }
