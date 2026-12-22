@@ -2563,5 +2563,16 @@
     "recebimentos_d016": 0,
     "inventario_rotativo_d009": 4,
     "inventario_rotativo_d016": 0
+  },
+  "2026-12-21": {
+    "linhas_atendidas_d009": 58,
+    "linhas_atendidas_d016": 0,
+    "estornos_d009": 4,
+    "estornos_d016": 0,
+    "recebimentos_d009": 5,
+    "recebimentos_d016": 0,
+    "inventario_rotativo_d009": 51,
+    "inventario_rotativo_d016": 0,
+    "intercompany": 0
   }
 }
