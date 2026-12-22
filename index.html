@@ -1328,6 +1328,9 @@ const SOBE_BOM = new Set([1,2,3,4,7,8]), SOBE_RUIM = new Set([5,6,9,10,11,12,13,
 /* cards que abrem a lista no clique (ver bloco DETALHE DOS CARDS no fim do arquivo). Só com
    número maior que zero; sem endereço em fim de semana/feriado repete o último dia útil. */
 const CARDS_COM_DETALHE = new Set([1,2,3,4,5,6,18]);
+/* a ZMM028 é foto do dia: a lista de Itens sem Endereço só existe a partir deste dia congelado
+   (decisão de Fernando 2026-12-22); antes disso o card fica só com o número, sem clique */
+const SEM_ENDERECO_DESDE = '2026-12-21';
 
 function cardHtml(c){
   /* noCompare: dia excepcional de fim de semana/feriado com movimentação — sem base de
@@ -1337,7 +1340,7 @@ function cardHtml(c){
     : c.noCompare
     ? `<span class="delta flat">Sem comparação (dia atípico)</span>`
     : `Ontem: ${c.yesterday} ${deltaHtml(c)}`;
-  const abre = c.dia && CARDS_COM_DETALHE.has(c.n) && /[1-9]/.test(c.value)
+  const abre = c.dia && CARDS_COM_DETALHE.has(c.n) && /[1-9]/.test(c.value) && (c.n !== 18 || c.dia >= SEM_ENDERECO_DESDE)
     ? ` card-click" role="button" tabindex="0" aria-haspopup="dialog" data-det="${c.n}" data-dia="${c.dia}` : '';
   return `
     <div class="card ci-${c.color}${abre}">
