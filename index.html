@@ -1316,9 +1316,18 @@ function deltaHtml(c){
   const arrow = c.dir==='up'
     ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 18L18 6M18 6H9M18 6v9"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6L6 18M6 18h9M6 18V9"/></svg>';
-  const cls = c.dir==='up' ? 'up' : 'down';
-  return `<span class="delta ${cls}">${arrow} ${Math.abs(c.deltaPct).toFixed(1)}%</span>`;
+  /* cards do Início/Calendário (têm c.n): a cor segue o SENTIDO do indicador, não a direção da seta —
+     pendência ou estorno subindo é ruim, e estoque/intercompany/scanner não têm lado bom
+     (Fernando 2026-12-21). Comparativo e Gestão de Estoque continuam verde = subiu. */
+  const sentido = !c.n ? 1 : SOBE_BOM.has(c.n) ? 1 : SOBE_RUIM.has(c.n) ? -1 : 0;
+  const cls = !sentido ? 'flat' : (c.dir==='up') === (sentido===1) ? 'up' : 'down';
+  return `<span class="delta ${cls}">${arrow} ${Math.abs(c.deltaPct).toFixed(1).replace('.', ',')}%</span>`;
 }
+const SOBE_BOM = new Set([1,2,3,4,7,8]), SOBE_RUIM = new Set([5,6,9,10,11,12,13,16,18]);
+
+/* cards que abrem a lista no clique (ver bloco DETALHE DOS CARDS no fim do arquivo). Só com
+   número maior que zero; sem endereço em fim de semana/feriado repete o último dia útil. */
+const CARDS_COM_DETALHE = new Set([1,2,3,4,5,6,18]);
 
 function cardHtml(c){
   /* noCompare: dia excepcional de fim de semana/feriado com movimentação — sem base de
@@ -1328,8 +1337,10 @@ function cardHtml(c){
     : c.noCompare
     ? `<span class="delta flat">Sem comparação (dia atípico)</span>`
     : `Ontem: ${c.yesterday} ${deltaHtml(c)}`;
+  const abre = c.dia && CARDS_COM_DETALHE.has(c.n) && /[1-9]/.test(c.value)
+    ? ` card-click" role="button" tabindex="0" aria-haspopup="dialog" data-det="${c.n}" data-dia="${c.dia}` : '';
   return `
-    <div class="card ci-${c.color}">
+    <div class="card ci-${c.color}${abre}">
       <div class="card-top">
         <div class="icon-badge">${svg(c.icon)}</div>
         <div class="card-title">${c.n}. ${c.title}</div>
@@ -1584,7 +1595,7 @@ function mockCardsForDate(d){
        preenchida à mão por ele). Antes disso caíam no mock aleatório abaixo. */
     if(!diaReal && exceptional && historico && historico[prevIso] && historico[prevIso][chaveReal] !== undefined){
       const value = historico[prevIso][chaveReal];
-      return {...base, value:fmtCardValue(base.n, value), yesterday:'', dir:'flat', deltaPct:0,
+      return {...base, value:fmtCardValue(base.n, value), yesterday:'', dir:'flat', deltaPct:0, dia:prevIso,
               spark:realSparklineValues(prevDate, historico, chaveReal), noCompare:true};
     }
 
@@ -1595,12 +1606,12 @@ function mockCardsForDate(d){
       if(exceptional || !diaAnteriorReal){
         // fim de semana excepcional, ou "ontem" cai fora do intervalo coberto (bem no início
         // da safra) — mostra o valor real de hoje, sem comparação inventada
-        return {...base, value:fmtCardValue(base.n, value), yesterday:'', dir:'flat', deltaPct:0, spark, noCompare:true};
+        return {...base, value:fmtCardValue(base.n, value), yesterday:'', dir:'flat', deltaPct:0, spark, noCompare:true, dia:iso};
       }
       const yesterday = diaAnteriorReal[chaveReal];
       const dir = value>yesterday ? 'up' : value<yesterday ? 'down' : 'flat';
       const deltaPct = yesterday===0 ? (value===0?0:100) : +(((value-yesterday)/yesterday)*100).toFixed(1);
-      return {...base, value:fmtCardValue(base.n, value), yesterday:fmtCardValue(base.n, yesterday), dir, deltaPct, spark};
+      return {...base, value:fmtCardValue(base.n, value), yesterday:fmtCardValue(base.n, yesterday), dir, deltaPct, spark, dia:iso};
     }
 
     /* sem dado real nesse dia: mostra "—", nunca número inventado (o mock aleatório antigo
@@ -2963,6 +2974,232 @@ function renderGestaoEstoque(){
   wireGeExportButtons();
 }
 renderGestaoEstoque();
+</script>
+<!-- ===== DETALHE DOS CARDS (clique no Início/Calendário) — dados em detalhe/AAAA-MM-DD.js, gerados por
+     backend/detalhe_cards.py. Fora das regiões reescritas pelo congelamento ===== -->
+<style>
+.card.card-click{cursor:pointer; transition:border-color .12s ease;}
+.card.card-click:hover{border-color:var(--gray-500);}
+.card.card-click:focus-visible{outline:2px solid var(--blue); outline-offset:1px;}
+#det{position:fixed; inset:0; z-index:5000; background:rgba(28,36,48,.45); display:flex; align-items:center; justify-content:center; padding:20px;}
+#det[hidden]{display:none;}
+#det .dt{background:#fff; border-radius:14px; width:min(820px,100%); max-height:100%; display:flex; flex-direction:column; overflow:hidden; font-size:14px; color:var(--gray-900);}
+#det .dt-top{display:flex; align-items:center; gap:10px; padding:16px 20px; flex:0 0 auto;}
+#det .dt-top h2{font-size:19px; font-weight:700; line-height:1.2;}
+#det .dt-tit{flex:1; min-width:0;}
+#det .dt-sub{font-size:13px; color:var(--gray-700);}
+#det .dt-corpo{overflow:auto; flex:1 1 auto; min-height:0;}
+#det .dt-btn{border:1px solid var(--border); background:#fff; border-radius:8px; padding:7px 12px; font-size:13px; font-weight:600; color:var(--gray-700); white-space:nowrap;}
+#det .dt-btn:hover{background:var(--gray-100);}
+#det .dt-btn.on{background:#d9f5e4; border-color:#8fd9b0; color:#0a6b38;}
+#det button:focus-visible, #det input:focus-visible{outline:2px solid var(--blue); outline-offset:1px;}
+#det .dt-equipe{display:flex; justify-content:center; gap:10px; flex-wrap:wrap; padding:4px 20px 16px;}
+#det .dt-pessoa{border:0; background:transparent; border-radius:12px; padding:10px 14px; display:flex; flex-direction:column; align-items:center; color:var(--gray-900); min-width:120px;}
+#det .dt-pessoa:hover{background:var(--gray-100);}
+#det .dt-pessoa.on{background:var(--gray-300);}
+#det .dt-pessoa b{font-size:15px; margin-top:6px;}
+#det .dt-pessoa svg text{font-size:24px; font-weight:700;}
+#det .dt-barra{display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:12px 20px; border-top:1px solid var(--border);}
+#det .dt-barra > div{flex:1; min-width:170px;}
+#det .dt-barra b{font-size:15px;}
+#det .dt-busca{border:1px solid var(--border); border-radius:8px; padding:7px 12px; font:inherit; font-size:13px; width:210px; max-width:100%;}
+#det .dt-rol{overflow-x:auto;}
+#det .dt-l{display:grid; gap:12px; align-items:center; padding:9px 20px; border-top:1px solid var(--border); min-width:600px;}
+#det .dt-l small{display:block; font-size:12px; color:var(--gray-700);}
+#det .dt-num{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap;}
+#det .dt-av{width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;}
+#det .dt-tag{display:inline-block; border-radius:6px; padding:2px 8px; font-size:12px; font-weight:600; white-space:nowrap;}
+#det .dt-nota{width:100%; border:0; background:#fff; text-align:left; color:var(--gray-900); font-size:14px;}
+#det .dt-nota:hover{background:var(--gray-100);}
+#det .dt-item{background:var(--gray-100);}
+#det .dt-mais{text-align:center; padding:12px; border-top:1px solid var(--border);}
+#det .dt-vazio{text-align:center; padding:36px 20px; color:var(--gray-700); border-top:1px solid var(--border);}
+@media print{#det{display:none;}}
+</style>
+<div id="det" role="dialog" aria-modal="true" aria-labelledby="detTitulo" hidden></div>
+<script>
+(function(){
+  const CARD = {1:['atendidas','D009'], 2:['atendidas','D016'], 3:['recebimentos','D009'], 4:['recebimentos','D016'],
+                5:['estornos','D009'], 6:['estornos','D016'], 18:['sem_endereco','D009']};
+  const TIPO = {'201':'Reserva','202':'Reserva','261':'Ordem','262':'Ordem','601':'Intercompany','602':'Intercompany',
+                '833':'Transferência','834':'Transferência','102':'Recebimento'};
+  const COR_TIPO = {Reserva:['#dfebfd','#0c447c'], Ordem:['#ece2fc','#43279a'], Intercompany:['#fdecd0','#7a4300'],
+                    'Transferência':['#d3f7e4','#0b5c3e'], Recebimento:['#d9f5e4','#0a6b38'], Outros:['#eef0f4','#4a5568']};
+  /* cor fixa por pessoa do time (sempre a mesma em qualquer dia); quem não está aqui fica cinza */
+  const COR_PESSOA = {'Fernando Luis':['#378add','#e6f1fb','#0c447c'], 'Lucas Amancio':['#1d9e75','#e1f5ee','#085041'],
+                      'Geovane Abreu':['#ef9f27','#faeeda','#633806'], 'Luiz Sergio':['#d4537e','#fbeaf0','#72243e'],
+                      'Luan Okada':['#7f77dd','#eeedfe','#3c3489']};
+  const CINZA = ['#8a94a6','#eef0f4','#4a5568'];
+  const LIMITE = 8;
+  const caixa = document.getElementById('det'), e = escaparHtml;
+  let st = null, focoAntes = null, busca = '';
+
+  const plural = (n, um, varios) => fmtInt(n) + ' ' + (n === 1 ? um : varios);
+  const soma = a => a.reduce((s, x) => s + x.v, 0);
+  const tipo = x => TIPO[x.t] || 'Outros';
+  const cor = p => COR_PESSOA[p] || CINZA;
+  const iniciais = p => p.split(' ').filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase();
+  const contem = (x, q) => (x.m + ' ' + x.d + ' ' + (x.r || '') + ' ' + (x.o || '') + ' ' + (x.n || '')).toLowerCase().includes(q);
+  function apelidos(nomes){ /* primeiro nome; nome inteiro se dois começam igual */
+    const cont = {}; nomes.forEach(n => { const p = n.split(' ')[0]; cont[p] = (cont[p] || 0) + 1; });
+    return n => cont[n.split(' ')[0]] === 1 && COR_PESSOA[n] ? n.split(' ')[0] : n;
+  }
+
+  function carregar(iso, pronto){
+    if(window.DETALHE_DIA && window.DETALHE_DIA[iso]) return pronto(window.DETALHE_DIA[iso]);
+    const s = document.createElement('script');
+    s.src = 'detalhe/' + iso + '.js';
+    s.onload = () => pronto((window.DETALHE_DIA || {})[iso] || null);
+    s.onerror = () => { s.remove(); pronto(null); };
+    document.head.appendChild(s);
+  }
+
+  function abrir(n, iso, origem){
+    const [lista, dep] = CARD[n];
+    focoAntes = origem; busca = '';
+    st = {n, iso, lista, dep, pessoa:null, tipo:null, todas:false, abertas:new Set(), itens:undefined};
+    caixa.hidden = false; desenhar(); caixa.querySelector('[data-a="fechar"]').focus();
+    const este = st;
+    carregar(iso, d => {
+      if(st !== este) return;
+      st.itens = d ? (lista === 'sem_endereco' ? d.sem_endereco : d[lista][dep]) : null;
+      if(st.itens && lista === 'recebimentos'){
+        const notas = porNota(st.itens); if(notas.length <= 3) notas.forEach(x => st.abertas.add(x.n));
+      }
+      desenhar();
+    });
+  }
+  function fechar(){ caixa.hidden = true; st = null; if(focoAntes && focoAntes.isConnected) focoAntes.focus(); }
+
+  const vazio = t => `<div class="dt-vazio">${t}</div>`;
+  const mais = (total, limite) => total > limite && !busca ? `<div class="dt-mais"><button class="dt-btn" data-a="todas">${st.todas ? 'Mostrar menos' : 'Ver todas as ' + fmtInt(total)}</button></div>` : '';
+
+  function porNota(a){
+    const m = new Map(); a.forEach(x => { if(!m.has(x.n)) m.set(x.n, {n:x.n, f:x.f, itens:[]}); m.get(x.n).itens.push(x); });
+    return [...m.values()].map(x => ({...x, v:soma(x.itens)})).sort((p, q) => q.v - p.v);
+  }
+
+  /* ---- Linhas Atendidas e Estornos: equipe em cima, linhas embaixo ---- */
+  function filtradas(){
+    return st.itens.filter(x => (!st.pessoa || x.p === st.pessoa) && (!st.tipo || tipo(x) === st.tipo) && (!busca || contem(x, busca)));
+  }
+  function equipeHtml(){
+    const g = {}; st.itens.forEach(x => (g[x.p] = g[x.p] || []).push(x));
+    const nomes = Object.keys(g).sort((a, b) => g[b].length - g[a].length), ap = apelidos(nomes), c = 2 * Math.PI * 40;
+    return `<div class="dt-equipe">${nomes.map(p => {
+      const k = cor(p), a = g[p];
+      return `<button class="dt-pessoa ${st.pessoa === p ? 'on' : ''}" data-a="pessoa" data-v="${e(p)}" aria-pressed="${st.pessoa === p}">
+        <svg width="98" height="98" viewBox="0 0 98 98" aria-hidden="true"><circle cx="49" cy="49" r="40" fill="${k[1]}" stroke="${k[1]}" stroke-width="9"/>
+        <circle cx="49" cy="49" r="40" fill="none" stroke="${k[0]}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(a.length / st.itens.length * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 49 49)"/>
+        <text x="49" y="57" text-anchor="middle" fill="${k[2]}">${e(iniciais(p))}</text></svg>
+        <b>${e(ap(p))}</b><span>${plural(a.length, 'linha', 'linhas')}</span><span class="dt-sub">${fmtMoney(soma(a))}</span></button>`;
+    }).join('')}</div>`;
+  }
+  function barraHtml(){
+    const tipos = [...new Set(st.itens.map(tipo))].sort();
+    return `<div class="dt-barra"><div id="detResumo"></div>
+      ${tipos.length > 1 ? [null, ...tipos].map(t => `<button class="dt-btn ${st.tipo === t ? 'on' : ''}" data-a="tipo" data-v="${t || ''}" aria-pressed="${st.tipo === t}">${t || 'Todas'}</button>`).join('') : ''}
+      <input class="dt-busca" id="detBusca" type="search" aria-label="Buscar na lista" placeholder="Buscar na lista" value="${e(busca)}"></div>`;
+  }
+  function linhasHtml(){
+    const a = filtradas(), ap = apelidos([...new Set(st.itens.map(x => x.p))]), hora = st.itens.some(x => x.h);
+    const grade = `grid-template-columns:${hora ? '44px ' : ''}30px minmax(0,1fr) 140px 104px`;
+    const titulo = (st.lista === 'estornos' ? (st.pessoa ? 'O que ' + ap(st.pessoa) + ' estornou' : 'Todos os estornos') : (st.pessoa ? 'O que ' + ap(st.pessoa) + ' atendeu' : 'Todas as linhas'));
+    caixa.querySelector('#detResumo').innerHTML = `<b>${e(titulo)}</b><div class="dt-sub">${plural(a.length, 'linha', 'linhas')} · ${fmtMoney(soma(a))}</div>`;
+    if(st.lista === 'estornos' || !hora) a.sort((x, y) => y.v - x.v); /* com hora, atendidas ficam na ordem do dia */
+    if(!a.length) return vazio('Nenhuma linha encontrada.');
+    return `<div class="dt-rol">${(st.todas || busca ? a : a.slice(0, LIMITE)).map(x => {
+      const k = cor(x.p), t = tipo(x), ct = COR_TIPO[t], num = t === 'Ordem' ? (x.o || x.r) : (x.r || x.o);
+      return `<div class="dt-l" style="${grade}">${hora ? `<b class="dt-num">${e(x.h || '—')}</b>` : ''}
+        <span class="dt-av" style="background:${k[1]};color:${k[2]}" title="${e(x.p)}">${e(iniciais(x.p))}</span>
+        <span>${e(x.d)}<small>${e(x.m)} · ${fmtQtd(x.q)} ${e(x.u)}</small></span>
+        <span><span class="dt-tag" style="background:${ct[0]};color:${ct[1]}">${t}</span><small>${[num, x.c].filter(Boolean).map(e).join(' · ')}</small></span>
+        <span class="dt-num">${fmtMoney(x.v)}</span></div>`;
+    }).join('')}</div>${mais(a.length, LIMITE)}`;
+  }
+
+  /* ---- Recebimentos: uma linha por nota, abre os materiais ---- */
+  function notasHtml(){
+    const notas = porNota(st.itens).filter(x => !busca || x.itens.some(i => contem(i, busca)));
+    const mat = notas.reduce((s, x) => s + x.itens.length, 0);
+    caixa.querySelector('#detResumo').innerHTML = `<b>${plural(notas.length, 'nota', 'notas')}</b><div class="dt-sub">${plural(mat, 'material', 'materiais')} · ${fmtMoney(soma(notas))}</div>`;
+    if(!notas.length) return vazio('Nenhuma nota encontrada.');
+    const L = 10;
+    return `<div class="dt-rol">${(st.todas || busca ? notas : notas.slice(0, L)).map(x => {
+      const aberta = !!busca || st.abertas.has(x.n);
+      return `<button class="dt-l dt-nota" style="grid-template-columns:16px minmax(0,1fr) 110px 110px" data-a="nota" data-v="${e(x.n)}" aria-expanded="${aberta}">
+        <span aria-hidden="true">${aberta ? '▾' : '▸'}</span><b>Nota ${e(x.n)}${x.f ? `<small>Fornecedor ${e(x.f)}</small>` : ''}</b><span class="dt-sub dt-num">${plural(x.itens.length, 'material', 'materiais')}</span><b class="dt-num">${fmtMoney(x.v)}</b></button>
+        ${aberta ? x.itens.map(i => `<div class="dt-l dt-item" style="grid-template-columns:16px minmax(0,1fr) 110px 110px"><span></span><span>${e(i.d)}<small>${e(i.m)}</small></span><span class="dt-num">${fmtQtd(i.q)} ${e(i.u)}</span><span class="dt-num">${fmtMoney(i.v)}</span></div>`).join('') : ''}`;
+    }).join('')}</div>${mais(notas.length, L)}`;
+  }
+
+  /* ---- Itens sem Endereço ---- */
+  function diasSem(desde){ return Math.round((new Date(st.iso + 'T12:00') - new Date(desde + 'T12:00')) / 864e5); }
+  function enderecoHtml(){
+    return `<div class="dt-rol">${st.itens.map(x => {
+      const d = diasSem(x.desde), c = d >= 5 ? ['#fbdfdb','#8f1d10'] : d >= 1 ? ['#fdecd0','#7a4300'] : ['#eef0f4','#4a5568'];
+      return `<div class="dt-l" style="grid-template-columns:minmax(0,1fr) 110px 120px 130px"><span>${e(x.d)}<small>${e(x.m)}</small></span>
+        <span class="dt-num">${fmtQtd(x.q)} ${e(x.u)}</span><span class="dt-num">${fmtMoney(x.v)}</span>
+        <span class="dt-num"><span class="dt-tag" style="background:${c[0]};color:${c[1]}">${d ? 'há ' + plural(d, 'dia', 'dias') : 'entrou hoje'}</span></span></div>`;
+    }).join('')}</div>`;
+  }
+
+  function desenhar(){
+    const c = CARDS.find(x => x.n === st.n), dia = new Date(st.iso + 'T12:00').toLocaleDateString('pt-BR', {weekday:'long', day:'2-digit', month:'2-digit', year:'numeric'});
+    const tem = st.itens && st.itens.length, pes = st.lista === 'atendidas' || st.lista === 'estornos';
+    caixa.innerHTML = `<div class="dt"><div class="dt-top"><div class="dt-tit"><h2 id="detTitulo">${e(c.title)}</h2>
+      <div class="dt-sub">${e(dia[0].toUpperCase() + dia.slice(1))}${st.lista === 'sem_endereco' && tem ? ' · ' + plural(st.itens.length, 'material', 'materiais') + ' · ' + fmtMoney(soma(st.itens)) : ''}</div></div>
+      ${tem ? '<button class="dt-btn" data-a="excel">Exportar Excel</button>' : ''}<button class="dt-btn" data-a="fechar" aria-label="Fechar">✕</button></div>
+      <div class="dt-corpo">${st.itens === undefined ? vazio('Carregando…') : st.itens === null ? vazio('A lista deste dia não foi guardada. Só o número está disponível.')
+        : !tem ? vazio('Nenhum item neste dia.')
+        : (pes ? equipeHtml() : '') + (st.lista === 'sem_endereco' ? enderecoHtml() : barraHtml() + '<div id="detLista"></div>')}</div></div>`;
+    if(tem && st.lista !== 'sem_endereco') desenharLista();
+  }
+  function desenharLista(){ caixa.querySelector('#detLista').innerHTML = st.lista === 'recebimentos' ? notasHtml() : linhasHtml(); }
+
+  function excel(){
+    const c = CARDS.find(x => x.n === st.n), se = (k, t) => st.itens.some(x => x[k]) ? [[t, k]] : [];
+    const base = [['Código','m'], ['Descrição','d'], ['Quantidade','q'], ['UN','u'], ['Valor','v','moeda']];
+    const col = st.lista === 'sem_endereco' ? [...base, ['Sem endereço desde','desde']]
+      : st.lista === 'recebimentos' ? [['Nota','n'], ...se('f','Fornecedor'), ...se('h','Hora'), ...base, ['Tipo de Movimento','t']]
+      : [...se('h','Hora'), ['Feito por','p'], ...base, ['Tipo', x => tipo(x)], ['Tipo de Movimento','t'], ...se('r','Reserva'), ...se('o','Ordem'), ...se('c','Centro de Custo')];
+    const linhas = st.lista === 'atendidas' || st.lista === 'estornos' ? filtradas() : st.itens;
+    xlsxBaixar(c.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-') + '-' + st.iso + '.xlsx', c.title, col, linhas);
+  }
+
+  caixa.addEventListener('click', ev => {
+    if(ev.target === caixa) return fechar();
+    const b = ev.target.closest('[data-a]'); if(!b) return;
+    const a = b.dataset.a, v = b.dataset.v;
+    if(a === 'fechar') return fechar();
+    if(a === 'excel') return excel();
+    if(a === 'todas') st.todas = !st.todas;
+    if(a === 'nota') st.abertas.has(v) ? st.abertas.delete(v) : st.abertas.add(v);
+    if(a === 'todas' || a === 'nota') desenharLista();
+    if(a === 'pessoa'){ st.pessoa = st.pessoa === v ? null : v; st.todas = false; }
+    if(a === 'tipo'){ st.tipo = v || null; st.todas = false; }
+    if(a === 'pessoa' || a === 'tipo'){ const y = caixa.querySelector('.dt-corpo').scrollTop; desenhar(); caixa.querySelector('.dt-corpo').scrollTop = y; }
+    const de_novo = [...caixa.querySelectorAll(`[data-a="${a}"]`)].find(x => x.dataset.v === v); if(de_novo) de_novo.focus();
+  });
+  caixa.addEventListener('input', ev => { if(ev.target.id === 'detBusca'){ busca = ev.target.value.trim().toLowerCase(); desenharLista(); } });
+  document.addEventListener('keydown', ev => {
+    if(!st){
+      const card = ev.target.closest && ev.target.closest('.card-click');
+      if(card && (ev.key === 'Enter' || ev.key === ' ')){ ev.preventDefault(); abrir(+card.dataset.det, card.dataset.dia, card); }
+      return;
+    }
+    if(ev.key === 'Escape') return fechar();
+    if(ev.key === 'Tab'){ /* foco não sai do quadro */
+      const f = [...caixa.querySelectorAll('button, input')], i = f.indexOf(document.activeElement);
+      if(ev.shiftKey && i <= 0){ ev.preventDefault(); f[f.length - 1].focus(); }
+      else if(!ev.shiftKey && i === f.length - 1){ ev.preventDefault(); f[0].focus(); }
+    }
+  });
+  document.addEventListener('click', ev => {
+    const card = ev.target.closest('.card-click');
+    if(card) abrir(+card.dataset.det, card.dataset.dia, card);
+  });
+})();
 </script>
 <!-- alertas_saude.js: gerado por backend/saude.py (Cabeçalho + verificador agendado); ausente = só a checagem ao vivo -->
 <script src="alertas_saude.js"></script>

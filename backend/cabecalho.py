@@ -59,7 +59,7 @@ import os
 import subprocess
 import sys
 
-from . import checklist_bipagem, config, congelar, extratos, historico, historico_mensal, planilha_manual, reconstruir, saude
+from . import checklist_bipagem, config, congelar, detalhe_cards, extratos, historico, historico_mensal, planilha_manual, reconstruir, saude
 from . import indicadores as indicadores_mod
 from .main import _parse_data, calcular_todos_indicadores
 
@@ -281,7 +281,8 @@ def _descrever_dia(d: datetime.date) -> str:
     return f"{d:%d/%m/%Y} ({nome}, {tipo})"
 
 
-def _reconstruir_saldos(indicadores: dict, zmm028_d009, df_mb51, mm60, dia: datetime.date, ultima: datetime.date) -> list[str]:
+def _reconstruir_saldos(indicadores: dict, zmm028_d009, df_mb51, mm60, dia: datetime.date, ultima: datetime.date,
+                        zmm_por_dia: dict | None = None) -> list[str]:
     """Dia útil numa extração que já traz dias posteriores (sexta + sábado): os 4 indicadores de
     saldo (config.INDICADORES_SALDO_RECONSTRUIDOS) saem da ZMM028 com os movimentos posteriores
     DESFEITOS, em vez da foto tirada depois do sábado. Devolve os campos trocados ([] = nada a
@@ -290,6 +291,8 @@ def _reconstruir_saldos(indicadores: dict, zmm028_d009, df_mb51, mm60, dia: date
     if not d009.map(lambda d: d is not None and d > dia).any():
         return []
     z = reconstruir.zmm028_no_fim_do_dia(zmm028_d009, df_mb51, dia, ultima, mm60)
+    if zmm_por_dia is not None:
+        zmm_por_dia[dia] = z  # a lista de Itens sem Endereço sai da mesma foto do card
     calculos = {
         "itens_estoque_com_saldo": indicadores_mod.itens_estoque_com_saldo,
         "valor_estoque_total": indicadores_mod.valor_estoque_total,
@@ -317,6 +320,25 @@ def _registrar_reconstrucao(repo_root: str, reconstruidos: dict[str, list[str]],
         }
     congelar._salvar_json(caminho, registro)
     return caminho
+
+
+def _gravar_detalhe_cards(df_mb51, bases_dir: str, dias: list, uteis: list, zmm_por_dia: dict) -> list[str]:
+    """Listas que abrem no clique dos cards (detalhe/AAAA-MM-DD.js). Falha aqui avisa e NÃO derruba
+    o congelamento: o card continua com o número, só sem a lista."""
+    gravados: list[str] = []
+    try:
+        cad = detalhe_cards.ler_cadastro()
+        zmm_atual = None
+        for d in dias:
+            zmm = zmm_por_dia.get(d)
+            if zmm is None and d in uteis:
+                if zmm_atual is None:
+                    zmm_atual = extratos.carregar_zmm028(os.path.join(bases_dir, config.ZMM028_FILENAME))
+                zmm = zmm_atual
+            gravados.append(detalhe_cards.gravar_dia(REPO_ROOT, df_mb51, d, cad, zmm))
+    except Exception as e:  # noqa: BLE001 — a lista nunca derruba o congelamento, mas TEM que avisar
+        saude.imprimir(f"\n!! AS LISTAS DOS CARDS NÃO FORAM GRAVADAS ({type(e).__name__}: {e}).")
+    return gravados
 
 
 def _rodar_checklist(df_mb51, bases_dir: str, index_path: str, agora: datetime.datetime) -> list[str]:
@@ -429,6 +451,7 @@ def executar(
     zmm028_d009 = mm60 = None
     por_dia: dict[datetime.date, dict] = {}
     reconstruidos: dict[str, list[str]] = {}
+    zmm_por_dia: dict = {}
     ignorados: list[datetime.date] = []
     for d in dias:
         if d in uteis:
@@ -437,7 +460,7 @@ def executar(
                 if zmm028_d009 is None:
                     zmm028_d009 = extratos.carregar_zmm028(os.path.join(bases_dir, config.ZMM028_FILENAME))
                     mm60 = extratos.carregar_mm60(os.path.join(config.MM60_DIR, config.MM60_FILENAME))
-                campos = _reconstruir_saldos(ind, zmm028_d009, df_mb51, mm60, d, ultima_mb51)
+                campos = _reconstruir_saldos(ind, zmm028_d009, df_mb51, mm60, d, ultima_mb51, zmm_por_dia)
                 if campos:
                     reconstruidos[d.isoformat()] = campos
             por_dia[d] = ind
@@ -516,6 +539,8 @@ def executar(
         detalhe[d.isoformat()] = historico.detalhe_dia(df_mb51, d)
     congelar._salvar_json(caminho_detalhe, detalhe)
     arquivos.append(caminho_detalhe)
+
+    arquivos += _gravar_detalhe_cards(df_mb51, bases_dir, dias, uteis, zmm_por_dia)
 
     registro = _registrar_reconstrucao(REPO_ROOT, reconstruidos, ultima_mb51, agora)
     if registro:

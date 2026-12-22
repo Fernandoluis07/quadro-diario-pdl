@@ -1,0 +1,1 @@
+(window.DETALHE_DIA=window.DETALHE_DIA||{})["2026-12-19"]={"atendidas":{"D009":[],"D016":[]},"estornos":{"D009":[],"D016":[]},"recebimentos":{"D009":[{"m":"812697","d":"JALECO MANGA LONGA CINZA REPTEC FEMIN PP","q":16.0,"u":"UN","v":0.0,"p":"Recebimento","t":"835","r":"0","n":"000005123-1"}],"D016":[]},"sem_endereco":null};
