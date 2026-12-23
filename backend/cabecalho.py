@@ -327,7 +327,7 @@ def _gravar_detalhe_cards(df_mb51, bases_dir: str, dias: list, uteis: list, zmm_
     o congelamento: o card continua com o número, só sem a lista."""
     gravados: list[str] = []
     try:
-        cad = detalhe_cards.ler_cadastro()
+        cad = detalhe_cards.ler_pessoas()
         zmm_atual = None
         for d in dias:
             zmm = zmm_por_dia.get(d)
@@ -336,6 +336,9 @@ def _gravar_detalhe_cards(df_mb51, bases_dir: str, dias: list, uteis: list, zmm_
                     zmm_atual = extratos.carregar_zmm028(os.path.join(bases_dir, config.ZMM028_FILENAME))
                 zmm = zmm_atual
             gravados.append(detalhe_cards.gravar_dia(REPO_ROOT, df_mb51, d, cad, zmm))
+            for u, n, v in detalhe_cards.sem_cadastro(df_mb51, d, cad):
+                saude.imprimir(f"\n!! MATRÍCULA NOVA em {d:%d/%m}: {u} fez {n} linha(s), R$ {v:,.2f}. Quem é? "
+                               f"Coloque o nome na aba '{detalhe_cards.ABA_SAP}' da Matricula.xlsx.")
     except Exception as e:  # noqa: BLE001 — a lista nunca derruba o congelamento, mas TEM que avisar
         saude.imprimir(f"\n!! AS LISTAS DOS CARDS NÃO FORAM GRAVADAS ({type(e).__name__}: {e}).")
     return gravados

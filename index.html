@@ -25,14 +25,14 @@
        8 cores escolhidas e validadas com o método do skill de dataviz (checagem de daltonismo
        via simulação Machado-Oliveira-Fernandes + distância OKLab): nenhum par que fica
        fisicamente vizinho no grid de 5 colunas cai abaixo do piso de separação. */
-    --ind-blue:#2a78d6;    --ind-blue-bg:#d9efff;
-    --ind-green:#008300;   --ind-green-bg:#dcf5da;
-    --ind-red:#e34948;     --ind-red-bg:#ffe2de;
-    --ind-violet:#4a3aa7;  --ind-violet-bg:#e8eaff;
-    --ind-orange:#eb6834;  --ind-orange-bg:#ffe4d6;
-    --ind-aqua:#1baf7a;    --ind-aqua-bg:#d3f7e4;
-    --ind-yellow:#eda100;  --ind-yellow-bg:#ffe9cc;
-    --ind-magenta:#e87ba4; --ind-magenta-bg:#ffe1ed;
+    --ind-blue:#1a73f0;    --ind-blue-bg:#e3f0ff;
+    --ind-green:#109a2e;   --ind-green-bg:#e1f6e3;
+    --ind-red:#f03c3c;     --ind-red-bg:#ffe6e3;
+    --ind-violet:#5a3fd6;  --ind-violet-bg:#ece9ff;
+    --ind-orange:#ff6420;  --ind-orange-bg:#ffe9dd;
+    --ind-aqua:#0ab47a;    --ind-aqua-bg:#dcf8ec;
+    --ind-yellow:#f2a200;  --ind-yellow-bg:#fff0cf;
+    --ind-magenta:#ef5a96; --ind-magenta-bg:#ffe4ef;
   }
   html, body{height:100%; overflow:hidden;}
   *{box-sizing:border-box; margin:0; padding:0;}
@@ -150,6 +150,18 @@
   .card.ci-aqua .icon-badge{background:var(--ind-aqua-bg); color:var(--ind-aqua);}
   .card.ci-yellow .icon-badge{background:var(--ind-yellow-bg); color:var(--ind-yellow);}
   .card.ci-magenta .icon-badge{background:var(--ind-magenta-bg); color:var(--ind-magenta);}
+
+  /* cores mais vivas nos 20 cards: faixa da cor no topo e ícone cheio (pedido de Fernando 2026-12-22) */
+  .card[class*="ci-"]{border-top:4px solid var(--cor-card);}
+  .card[class*="ci-"] .icon-badge{background:var(--cor-card); color:#fff;}
+  .card.ci-blue{--cor-card:var(--ind-blue);}
+  .card.ci-green{--cor-card:var(--ind-green);}
+  .card.ci-red{--cor-card:var(--ind-red);}
+  .card.ci-violet{--cor-card:var(--ind-violet);}
+  .card.ci-orange{--cor-card:var(--ind-orange);}
+  .card.ci-aqua{--cor-card:var(--ind-aqua);}
+  .card.ci-yellow{--cor-card:var(--ind-yellow);}
+  .card.ci-magenta{--cor-card:var(--ind-magenta);}
 
   /* ---------- Coluna de painéis (lateral direita) ---------- */
   /* largura travada; único conteúdo agora é o grupo de 3 (Pontos de Atenção/Avisos
@@ -1274,8 +1286,8 @@ const COLOR_HEX = { green:'#0fa858', orange:'#f0900f', red:'#ea3826', purple:'#7
    risco (orange-yellow, orange-magenta, orange-red, orange-green) ficar fisicamente vizinha no
    grid de 5 colunas — ver mapeamento card a card abaixo. */
 const IND_COLOR_HEX = {
-  blue:'#2a78d6', green:'#008300', red:'#e34948', violet:'#4a3aa7',
-  orange:'#eb6834', aqua:'#1baf7a', yellow:'#eda100', magenta:'#e87ba4',
+  blue:'#1a73f0', green:'#109a2e', red:'#f03c3c', violet:'#5a3fd6',
+  orange:'#ff6420', aqua:'#0ab47a', yellow:'#f2a200', magenta:'#ef5a96',
 };
 
 /* dados fixos/fictícios — Fase 1a. Fase 1b substitui isto por leitura do JSON real.
@@ -1330,10 +1342,11 @@ const SOBE_BOM = new Set([1,2,3,4,7,8]), SOBE_RUIM = new Set([5,6,9,10,11,12,13,
 
 /* cards que abrem a lista no clique (ver bloco DETALHE DOS CARDS no fim do arquivo). Só com
    número maior que zero; sem endereço em fim de semana/feriado repete o último dia útil. */
-const CARDS_COM_DETALHE = new Set([1,2,3,4,5,6,18]);
+const CARDS_COM_DETALHE = new Set([1,2,3,4,5,6,16,18]);
 /* a ZMM028 é foto do dia: a lista de Itens sem Endereço só existe a partir deste dia congelado
    (decisão de Fernando 2026-12-22); antes disso o card fica só com o número, sem clique */
 const SEM_ENDERECO_DESDE = '2026-12-21';
+const MRP_ZERO_DESDE = '2026-12-22';  /* idem para o card 16 */
 
 function cardHtml(c){
   /* noCompare: dia excepcional de fim de semana/feriado com movimentação — sem base de
@@ -1343,7 +1356,7 @@ function cardHtml(c){
     : c.noCompare
     ? `<span class="delta flat">Sem comparação (dia atípico)</span>`
     : `Ontem: ${c.yesterday} ${deltaHtml(c)}`;
-  const abre = c.dia && CARDS_COM_DETALHE.has(c.n) && /[1-9]/.test(c.value) && (c.n !== 18 || c.dia >= SEM_ENDERECO_DESDE)
+  const abre = c.dia && CARDS_COM_DETALHE.has(c.n) && /[1-9]/.test(c.value) && (c.n !== 18 || c.dia >= SEM_ENDERECO_DESDE) && (c.n !== 16 || c.dia >= MRP_ZERO_DESDE)
     ? ` card-click" role="button" tabindex="0" aria-haspopup="dialog" data-det="${c.n}" data-dia="${c.dia}` : '';
   return `
     <div class="card ci-${c.color}${abre}">
@@ -2992,6 +3005,32 @@ renderGestaoEstoque();
 #det .dt{background:#fff; border-radius:14px; width:min(820px,100%); max-height:100%; display:flex; flex-direction:column; overflow:hidden; font-size:14px; color:var(--gray-900);}
 #det .dt-top{display:flex; align-items:center; gap:10px; padding:16px 20px; flex:0 0 auto;}
 #det .dt-top h2{font-size:19px; font-weight:700; line-height:1.2;}
+/* padrão dos quadros: verde-claro da marca com blocos (modelo 4, Fernando 2026-12-22) */
+#det .dt-top{background:#eef5e4; flex-wrap:wrap;}
+#det .dt-top h2{color:#1B7754;}
+#det .dt-bl{background:#fff; border-radius:8px; padding:7px 14px; text-align:center; font-size:12px; color:#3d4143;}
+#det .dt-bl b{display:block; font-size:18px; line-height:1.2; white-space:nowrap;}
+#det .dt-bl.v{background:#1B7754; color:#fff;}
+#det .dt-grupos{display:flex; justify-content:center; padding:12px 0 6px;}
+#det .dt-setor{font-size:12px; font-weight:600; color:#1B7754; max-width:112px; text-align:center;}
+#det .dt-gt{text-align:center; font-size:13px; font-weight:700; color:var(--gray-700);}
+#det .dt-grupos .dt-equipe{padding:4px 10px 8px;}
+#det .dt-grupo + .dt-grupo{border-left:2px solid #c9cdd0;}
+#det .dt-grupos.emp{flex-direction:column;}
+#det .dt-grupos.emp .dt-grupo + .dt-grupo{border-left:0; border-top:2px solid #c9cdd0; margin:0 20px; padding-top:10px;}
+#det .dt-rec{display:grid; grid-template-columns:74px minmax(0,1fr); border-top:1px solid var(--border);}
+#det .dt-hora{background:#eef5e4; color:#1B7754; font-weight:700; font-size:16px; padding:14px 0; text-align:center; font-variant-numeric:tabular-nums;}
+#det .dt-recc{padding:13px 20px;}
+#det .dt-rect{display:flex; gap:12px; align-items:baseline; font-size:16px;}
+#det .dt-rect b:first-child{flex:1; color:#1B7754;}
+#det .dt-recs{display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:5px; font-size:13px; color:var(--gray-700);}
+#det .dt-ped{background:#F7D21E; color:#3d4143; font-weight:700; font-size:12px; border-radius:6px; padding:3px 9px;}
+#det .dt-recm{display:grid; grid-template-columns:minmax(0,1fr) 90px 110px; gap:12px; align-items:center; padding:7px 0; border-top:1px dashed var(--border);}
+#det .dt-recc > div:nth-last-child(1 of .dt-recm){padding-bottom:0;}
+#det .dt-rect + .dt-recm, #det .dt-recs + .dt-recm{margin-top:9px;}
+#det .dt-recm small{display:block; font-size:12px; color:var(--gray-700);}
+#det .dt-end{color:#1B7754; font-weight:600;}
+#det .dt-sem{color:#b3261e; font-weight:700;}
 #det .dt-tit{flex:1; min-width:0;}
 #det .dt-sub{font-size:13px; color:var(--gray-700);}
 #det .dt-corpo{overflow:auto; flex:1 1 auto; min-height:0;}
@@ -2999,8 +3038,8 @@ renderGestaoEstoque();
 #det .dt-btn:hover{background:var(--gray-100);}
 #det .dt-btn.on{background:#d9f5e4; border-color:#8fd9b0; color:#0a6b38;}
 #det button:focus-visible, #det input:focus-visible{outline:2px solid var(--blue); outline-offset:1px;}
-#det .dt-equipe{display:flex; justify-content:center; gap:10px; flex-wrap:wrap; padding:4px 20px 16px;}
-#det .dt-pessoa{border:0; background:transparent; border-radius:12px; padding:10px 14px; display:flex; flex-direction:column; align-items:center; color:var(--gray-900); min-width:120px;}
+#det .dt-equipe{display:flex; justify-content:center; gap:2px; flex-wrap:wrap; padding:4px 20px 16px;}
+#det .dt-pessoa{border:0; background:transparent; border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; align-items:center; color:var(--gray-900); min-width:118px;}
 #det .dt-pessoa:hover{background:var(--gray-100);}
 #det .dt-pessoa.on{background:var(--gray-300);}
 #det .dt-pessoa b{font-size:15px; margin-top:6px;}
@@ -3026,7 +3065,7 @@ renderGestaoEstoque();
 <script>
 (function(){
   const CARD = {1:['atendidas','D009'], 2:['atendidas','D016'], 3:['recebimentos','D009'], 4:['recebimentos','D016'],
-                5:['estornos','D009'], 6:['estornos','D016'], 18:['sem_endereco','D009']};
+                5:['estornos','D009'], 6:['estornos','D016'], 18:['sem_endereco','D009'], 16:['mrp_zero','D009']};
   const TIPO = {'201':'Reserva','202':'Reserva','261':'Ordem','262':'Ordem','601':'Intercompany','602':'Intercompany',
                 '833':'Transferência','834':'Transferência','102':'Recebimento'};
   const COR_TIPO = {Reserva:['#dfebfd','#0c447c'], Ordem:['#ece2fc','#43279a'], Intercompany:['#fdecd0','#7a4300'],
@@ -3034,7 +3073,14 @@ renderGestaoEstoque();
   /* cor fixa por pessoa do time (sempre a mesma em qualquer dia); quem não está aqui fica cinza */
   const COR_PESSOA = {'Fernando Luis':['#378add','#e6f1fb','#0c447c'], 'Lucas Amancio':['#1d9e75','#e1f5ee','#085041'],
                       'Geovane Abreu':['#ef9f27','#faeeda','#633806'], 'Luiz Sergio':['#d4537e','#fbeaf0','#72243e'],
-                      'Luan Okada':['#7f77dd','#eeedfe','#3c3489']};
+                      'Luan Okada':['#7f77dd','#eeedfe','#3c3489'],
+                      'Keren':['#0e9aa7','#dff5f7','#08525a'], 'Rogerio':['#79AC2B','#eef5e4','#3f5c12'],
+                      'Roberio':['#c2571a','#fbe9df','#6e2e0a'], 'Milton':['#5b6fd8','#e8ebfc','#2a3789'],
+                      'Maria Eduarda':['#b04fc4','#f6e6fa','#5f1f6e'], 'Jennifer':['#e0533d','#fde8e4','#7d2213'],
+                      'Pâmela':['#c99a00','#fbf2d2','#614a00'], 'Idglan':['#1B7754','#dff0e9','#0d4531'],
+                      'Vilmar Sebastiani':['#4a8c8c','#e3f0f0','#1f4a4a'], 'Willian':['#8d6e4f','#f3ebe3','#4d3820']};
+  /* só estes são do almoxarifado (Fernando 2026-12-22); os demais aparecem como avulsos */
+  const EQUIPE = new Set(['Geovane Abreu','Luiz Sergio','Luan Okada','Fernando Luis','Lucas Amancio','Milton']);
   const CINZA = ['#8a94a6','#eef0f4','#4a5568'];
   const LIMITE = 8;
   const caixa = document.getElementById('det'), e = escaparHtml;
@@ -3044,7 +3090,7 @@ renderGestaoEstoque();
   const soma = a => a.reduce((s, x) => s + x.v, 0);
   const tipo = x => TIPO[x.t] || 'Outros';
   const cor = p => COR_PESSOA[p] || CINZA;
-  const iniciais = p => p.split(' ').filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase();
+  const iniciais = p => p === 'Sem cadastro' ? '?' : p.split(' ').filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase();
   const contem = (x, q) => (x.m + ' ' + x.d + ' ' + (x.r || '') + ' ' + (x.o || '') + ' ' + (x.n || '')).toLowerCase().includes(q);
   function apelidos(nomes){ /* primeiro nome; nome inteiro se dois começam igual */
     const cont = {}; nomes.forEach(n => { const p = n.split(' ')[0]; cont[p] = (cont[p] || 0) + 1; });
@@ -3068,7 +3114,7 @@ renderGestaoEstoque();
     const este = st;
     carregar(iso, d => {
       if(st !== este) return;
-      st.itens = d ? (lista === 'sem_endereco' ? d.sem_endereco : d[lista][dep]) : null;
+      st.itens = d ? (lista === 'sem_endereco' || lista === 'mrp_zero' ? d[lista] || null : d[lista][dep]) : null;
       if(st.itens && lista === 'recebimentos'){
         const notas = porNota(st.itens); if(notas.length <= 3) notas.forEach(x => st.abertas.add(x.n));
       }
@@ -3081,7 +3127,7 @@ renderGestaoEstoque();
   const mais = (total, limite) => total > limite && !busca ? `<div class="dt-mais"><button class="dt-btn" data-a="todas">${st.todas ? 'Mostrar menos' : 'Ver todas as ' + fmtInt(total)}</button></div>` : '';
 
   function porNota(a){
-    const m = new Map(); a.forEach(x => { if(!m.has(x.n)) m.set(x.n, {n:x.n, f:x.f, itens:[]}); m.get(x.n).itens.push(x); });
+    const m = new Map(); a.forEach(x => { if(!m.has(x.n)) m.set(x.n, {n:x.n, f:x.f || '', b:x.b || '', h:x.h || '', itens:[]}); m.get(x.n).itens.push(x); });
     return [...m.values()].map(x => ({...x, v:soma(x.itens)})).sort((p, q) => q.v - p.v);
   }
 
@@ -3092,19 +3138,21 @@ renderGestaoEstoque();
   function equipeHtml(){
     const g = {}; st.itens.forEach(x => (g[x.p] = g[x.p] || []).push(x));
     const nomes = Object.keys(g).sort((a, b) => g[b].length - g[a].length), ap = apelidos(nomes), c = 2 * Math.PI * 40;
-    return `<div class="dt-equipe">${nomes.map(p => {
+    const bolinha = p => {
       const k = cor(p), a = g[p];
       return `<button class="dt-pessoa ${st.pessoa === p ? 'on' : ''}" data-a="pessoa" data-v="${e(p)}" aria-pressed="${st.pessoa === p}">
         <svg width="98" height="98" viewBox="0 0 98 98" aria-hidden="true"><circle cx="49" cy="49" r="40" fill="${k[1]}" stroke="${k[1]}" stroke-width="9"/>
         <circle cx="49" cy="49" r="40" fill="none" stroke="${k[0]}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(a.length / st.itens.length * c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 49 49)"/>
         <text x="49" y="57" text-anchor="middle" fill="${k[2]}">${e(iniciais(p))}</text></svg>
-        <b>${e(ap(p))}</b><span>${plural(a.length, 'linha', 'linhas')}</span><span class="dt-sub">${fmtMoney(soma(a))}</span></button>`;
-    }).join('')}</div>`;
+        <b>${e(ap(p))}</b>${!EQUIPE.has(p) && a[0].s ? `<span class="dt-setor">${e(a[0].s)}</span>` : ''}<span>${plural(a.length, 'linha', 'linhas')}</span><span class="dt-sub">${fmtMoney(soma(a))}</span></button>`;
+    };
+    const grupo = (titulo, ps) => ps.length ? `<div class="dt-grupo"><div class="dt-gt">${titulo}</div><div class="dt-equipe">${ps.map(bolinha).join('')}</div></div>` : '';
+    return `<div class="dt-grupos ${nomes.length > 6 ? 'emp' : ''}">${grupo('Almoxarifado', nomes.filter(p => EQUIPE.has(p)))}${grupo('Avulsos', nomes.filter(p => !EQUIPE.has(p)))}</div>`;
   }
   function barraHtml(){
     const tipos = [...new Set(st.itens.map(tipo))].sort();
     return `<div class="dt-barra"><div id="detResumo"></div>
-      ${tipos.length > 1 ? [null, ...tipos].map(t => `<button class="dt-btn ${st.tipo === t ? 'on' : ''}" data-a="tipo" data-v="${t || ''}" aria-pressed="${st.tipo === t}">${t || 'Todas'}</button>`).join('') : ''}
+      ${tipos.length > 1 && st.lista !== 'mrp_zero' ? [null, ...tipos].map(t => `<button class="dt-btn ${st.tipo === t ? 'on' : ''}" data-a="tipo" data-v="${t || ''}" aria-pressed="${st.tipo === t}">${t || 'Todas'}</button>`).join('') : ''}
       <input class="dt-busca" id="detBusca" type="search" aria-label="Buscar na lista" placeholder="Buscar na lista" value="${e(busca)}"></div>`;
   }
   function linhasHtml(){
@@ -3119,24 +3167,25 @@ renderGestaoEstoque();
       return `<div class="dt-l" style="${grade}">${hora ? `<b class="dt-num">${e(x.h || '—')}</b>` : ''}
         <span class="dt-av" style="background:${k[1]};color:${k[2]}" title="${e(x.p)}">${e(iniciais(x.p))}</span>
         <span>${e(x.d)}<small>${e(x.m)} · ${fmtQtd(x.q)} ${e(x.u)}</small></span>
-        <span><span class="dt-tag" style="background:${ct[0]};color:${ct[1]}">${t}</span><small>${[num, x.c].filter(Boolean).map(e).join(' · ')}</small></span>
+        <span><span class="dt-tag" style="background:${ct[0]};color:${ct[1]}">${t}</span><small>${[num, x.c].filter(v => v && v !== '0').map(e).join(' · ')}</small></span>
         <span class="dt-num">${fmtMoney(x.v)}</span></div>`;
     }).join('')}</div>${mais(a.length, LIMITE)}`;
   }
 
-  /* ---- Recebimentos: uma linha por nota, abre os materiais ---- */
+  /* ---- Recebimentos: hora, fornecedor, nota e pedido; materiais embaixo ---- */
   function notasHtml(){
-    const notas = porNota(st.itens).filter(x => !busca || x.itens.some(i => contem(i, busca)));
-    const mat = notas.reduce((s, x) => s + x.itens.length, 0);
-    caixa.querySelector('#detResumo').innerHTML = `<b>${plural(notas.length, 'nota', 'notas')}</b><div class="dt-sub">${plural(mat, 'material', 'materiais')} · ${fmtMoney(soma(notas))}</div>`;
+    const notas = porNota(st.itens).filter(x => !busca || x.itens.some(i => contem(i, busca)) || (x.f + ' ' + x.b).toLowerCase().includes(busca));
+    const mat = notas.reduce((s, x) => s + x.itens.length, 0), hora = st.itens.some(x => x.h), end = st.itens.some(x => 'e' in x);
+    if(hora) notas.sort((p, q) => (p.h || '99').localeCompare(q.h || '99'));
+    caixa.querySelector('#detResumo').innerHTML = `<b>${busca ? 'Resultado da busca' : 'Tudo que chegou'}</b><div class="dt-sub">${plural(notas.length, 'nota', 'notas')} · ${plural(mat, 'material', 'materiais')}</div>`;
     if(!notas.length) return vazio('Nenhuma nota encontrada.');
     const L = 10;
-    return `<div class="dt-rol">${(st.todas || busca ? notas : notas.slice(0, L)).map(x => {
-      const aberta = !!busca || st.abertas.has(x.n);
-      return `<button class="dt-l dt-nota" style="grid-template-columns:16px minmax(0,1fr) 110px 110px" data-a="nota" data-v="${e(x.n)}" aria-expanded="${aberta}">
-        <span aria-hidden="true">${aberta ? '▾' : '▸'}</span><b>Nota ${e(x.n)}${x.f ? `<small>Fornecedor ${e(x.f)}</small>` : ''}</b><span class="dt-sub dt-num">${plural(x.itens.length, 'material', 'materiais')}</span><b class="dt-num">${fmtMoney(x.v)}</b></button>
-        ${aberta ? x.itens.map(i => `<div class="dt-l dt-item" style="grid-template-columns:16px minmax(0,1fr) 110px 110px"><span></span><span>${e(i.d)}<small>${e(i.m)}</small></span><span class="dt-num">${fmtQtd(i.q)} ${e(i.u)}</span><span class="dt-num">${fmtMoney(i.v)}</span></div>`).join('') : ''}`;
-    }).join('')}</div>${mais(notas.length, L)}`;
+    return `<div>${(st.todas || busca ? notas : notas.slice(0, L)).map(x => `<div class="dt-rec" ${hora ? '' : 'style="grid-template-columns:minmax(0,1fr)"'}>
+      ${hora ? `<div class="dt-hora">${e(x.h || '—')}</div>` : ''}<div class="dt-recc">
+        <div class="dt-rect"><b>${e(x.f || 'Nota ' + x.n)}</b><b class="dt-num">${fmtMoney(x.v)}</b></div>
+        ${x.f || x.b ? `<div class="dt-recs">${x.f ? `<span>Nota ${e(x.n)}</span>` : ''}${x.b ? `<span class="dt-ped">Pedido ${e(x.b)}</span>` : ''}</div>` : ''}
+        ${x.itens.map(i => `<div class="dt-recm" ${end ? '' : 'style="grid-template-columns:minmax(0,1fr) 90px 110px"'}><span>${e(i.d)}<small>${e(i.m)}</small></span><b class="dt-num">${fmtQtd(i.q)} ${e(i.u)}</b>${end ? `<span class="dt-num ${i.e === '' ? 'dt-sem' : 'dt-end'}">${i.e === '' ? 'sem endereço' : e(i.e || '—')}</span>` : `<span class="dt-num">${fmtMoney(i.v)}</span>`}</div>`).join('')}
+      </div></div>`).join('')}</div>${mais(notas.length, L)}`;
   }
 
   /* ---- Itens sem Endereço ---- */
@@ -3150,25 +3199,45 @@ renderGestaoEstoque();
     }).join('')}</div>`;
   }
 
+  /* ---- Itens MRP Saldo Zero: os que mais saem primeiro ---- */
+  function mrpHtml(){
+    const a = st.itens.filter(x => !busca || contem(x, busca)), L = 15, col = 'grid-template-columns:minmax(0,1fr) 96px 48px 48px 104px 60px';
+    const com = a.filter(x => x.n).length;
+    caixa.querySelector('#detResumo').innerHTML = `<b>Os que mais saem primeiro</b><div class="dt-sub">${plural(a.length, 'material', 'materiais')} · ${fmtInt(com)} com saída em 90 dias</div>`;
+    if(!a.length) return vazio('Nenhum material encontrado.');
+    return `<div class="dt-rol"><div class="dt-l dt-sub" style="${col}"><span>Material</span><span class="dt-num">Endereço</span><span class="dt-num">Mín.</span><span class="dt-num">Máx.</span><span class="dt-num">Saídas 90 dias</span><span class="dt-num">Última</span></div>
+      ${(st.todas || busca ? a : a.slice(0, L)).map(x => { const k = x.n >= 10 ? ['#fbdfdb','#8f1d10'] : x.n ? ['#fdecd0','#7a4300'] : CINZA.slice(1);
+        return `<div class="dt-l" style="${col}"><span>${e(x.d)}<small>${e(x.m)}</small></span><span class="dt-num dt-end">${e(x.e || '—')}</span><span class="dt-num">${fmtQtd(x.min)}</span><span class="dt-num">${fmtQtd(x.max)}</span>
+          <span class="dt-num"><span class="dt-tag" style="background:${k[0]};color:${k[1]}">${x.n ? plural(x.n, 'saída', 'saídas') : 'nenhuma'}</span></span><span class="dt-num">${x.s ? x.s.slice(8) + '/' + x.s.slice(5, 7) : '—'}</span></div>`; }).join('')}</div>${mais(a.length, L)}`;
+  }
+  function blocosHtml(){
+    if(st.lista === 'mrp_zero'){ const c = st.itens.filter(x => x.n).length, b = (n, r, v) => `<div class="dt-bl ${v ? 'v' : ''}"><b>${fmtInt(n)}</b>${r}</div>`;
+      return b(st.itens.length, 'zerados') + b(st.itens.length - c, 'parados') + b(c, 'com saída em 90 dias', true); }
+    const t = st.itens, un = k => new Set(t.map(x => x[k])).size, b = (n, r, v) => `<div class="dt-bl ${v ? 'v' : ''}"><b>${n}</b>${r}</div>`, q = (n, um, varios) => b(fmtInt(n), n === 1 ? um : varios);
+    const qtd = st.lista === 'recebimentos' ? q(un('n'), 'nota', 'notas') + q(t.length, 'material', 'materiais')
+      : st.lista === 'sem_endereco' ? q(t.length, 'material', 'materiais') : q(t.length, 'linha', 'linhas') + q(un('p'), 'pessoa', 'pessoas');
+    return qtd + b(fmtMoney(soma(t)), {recebimentos:'recebidos', atendidas:'atendidos', estornos:'estornados', sem_endereco:'em estoque'}[st.lista], true);
+  }
   function desenhar(){
     const c = CARDS.find(x => x.n === st.n), dia = new Date(st.iso + 'T12:00').toLocaleDateString('pt-BR', {weekday:'long', day:'2-digit', month:'2-digit', year:'numeric'});
     const tem = st.itens && st.itens.length, pes = st.lista === 'atendidas' || st.lista === 'estornos';
     caixa.innerHTML = `<div class="dt"><div class="dt-top"><div class="dt-tit"><h2 id="detTitulo">${e(c.title)}</h2>
-      <div class="dt-sub">${e(dia[0].toUpperCase() + dia.slice(1))}${st.lista === 'sem_endereco' && tem ? ' · ' + plural(st.itens.length, 'material', 'materiais') + ' · ' + fmtMoney(soma(st.itens)) : ''}</div></div>
+      <div class="dt-sub">${e(dia[0].toUpperCase() + dia.slice(1))}</div></div>${tem ? blocosHtml() : ''}
       ${tem ? '<button class="dt-btn" data-a="excel">Exportar Excel</button>' : ''}<button class="dt-btn" data-a="fechar" aria-label="Fechar">✕</button></div>
       <div class="dt-corpo">${st.itens === undefined ? vazio('Carregando…') : st.itens === null ? vazio('A lista deste dia não foi guardada. Só o número está disponível.')
         : !tem ? vazio('Nenhum item neste dia.')
         : (pes ? equipeHtml() : '') + (st.lista === 'sem_endereco' ? enderecoHtml() : barraHtml() + '<div id="detLista"></div>')}</div></div>`;
     if(tem && st.lista !== 'sem_endereco') desenharLista();
   }
-  function desenharLista(){ caixa.querySelector('#detLista').innerHTML = st.lista === 'recebimentos' ? notasHtml() : linhasHtml(); }
+  function desenharLista(){ caixa.querySelector('#detLista').innerHTML = st.lista === 'recebimentos' ? notasHtml() : st.lista === 'mrp_zero' ? mrpHtml() : linhasHtml(); }
 
   function excel(){
     const c = CARDS.find(x => x.n === st.n), se = (k, t) => st.itens.some(x => x[k]) ? [[t, k]] : [];
     const base = [['Código','m'], ['Descrição','d'], ['Quantidade','q'], ['UN','u'], ['Valor','v','moeda']];
     const col = st.lista === 'sem_endereco' ? [...base, ['Sem endereço desde','desde']]
-      : st.lista === 'recebimentos' ? [['Nota','n'], ...se('f','Fornecedor'), ...se('h','Hora'), ...base, ['Tipo de Movimento','t']]
-      : [...se('h','Hora'), ['Feito por','p'], ...base, ['Tipo', x => tipo(x)], ['Tipo de Movimento','t'], ...se('r','Reserva'), ...se('o','Ordem'), ...se('c','Centro de Custo')];
+      : st.lista === 'mrp_zero' ? [['Código','m'], ['Descrição','d'], ['UN','u'], ['Endereço','e'], ['Mínimo','min'], ['Máximo','max'], ['Saídas em 90 dias','n'], ['Última saída','s']]
+      : st.lista === 'recebimentos' ? [['Nota','n'], ...se('f','Fornecedor'), ...se('b','Pedido'), ...se('h','Hora'), ...base, ...se('e','Endereço'), ['Tipo de Movimento','t']]
+      : [...se('h','Hora'), ['Feito por','p'], ['Equipe', x => EQUIPE.has(x.p) ? 'Almoxarifado' : 'Avulso'], ...se('s','Setor'), ...base, ['Tipo', x => tipo(x)], ['Tipo de Movimento','t'], ...se('r','Reserva'), ...se('o','Ordem'), ...se('c','Centro de Custo')];
     const linhas = st.lista === 'atendidas' || st.lista === 'estornos' ? filtradas() : st.itens;
     xlsxBaixar(c.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-') + '-' + st.iso + '.xlsx', c.title, col, linhas);
   }

@@ -33,7 +33,7 @@ LINHAS = [
 
 
 def _zmm(linhas):
-    return pd.DataFrame([{"Material": m, "Denom.": f"MAT {m}", "Unidade": "UN", "Util.livre": q, "Val.total": v, "Pos.dpst.": e}
+    return pd.DataFrame([{"Material": m, "Denom.": f"MAT {m}", "Unidade": "UN", "Util.livre": q, "Val.total": v, "Pos.dpst.": e, "Tp.MRP": "VB", "Pt.reabast": 2, "Estq.máx.": 5}
                          for m, q, v, e in linhas])
 
 
@@ -47,10 +47,29 @@ def test_total_da_lista_e_o_numero_do_card():
         assert len({x["n"] for x in lista["recebimentos"][dep]}) == card[f"recebimentos_{s}"]
 
 
-def test_linha_sem_sinal_e_matricula_fora_do_cadastro_nao_e_publicada():
+def test_linha_sem_sinal_e_matricula_fora_do_cadastro_e_marcada():
     a, b = D.montar_dia(_mb51(LINHAS), DIA, CAD)["atendidas"]["D009"]
     assert a == {"m": "100", "d": "MAT 100", "q": 3.0, "u": "UN", "v": 187.47, "p": "Lucas Amancio", "t": "201", "r": "368555"}
-    assert b["p"] == "Outro usuário" and b["o"] == "40169491"
+    assert b["p"] == "Sem cadastro" and b["o"] == "40169491"
+
+
+def test_recebimento_com_pedido_fornecedor_e_endereco():
+    n = len(LINHAS)
+    mb = _mb51(LINHAS, **{D.COL_PEDIDO: [4500192161.0] * n, D.COL_FORNECEDOR: [101750.0] * n})
+    zmm = _zmm([(400.0, 1, 1.0, "0200408202"), (401.0, 1, 1.0, None)])
+    rec = {x["m"]: x for x in D.montar_dia(mb, DIA, CAD, zmm, fornecedores={"101750": "Vtech"})["recebimentos"]["D009"]}
+    assert (rec["400"]["f"], rec["400"]["b"], rec["400"]["e"]) == ("Vtech", "4500192161", "0200408202")
+    assert rec["401"]["e"] == "" and "e" not in rec["402"]
+
+
+def test_nomes_do_sap_sem_sobrenome_nem_matricula():
+    p = D.Pessoas({"1869": ("Luiz Sergio", "LUIZ SOUZA"), "4236": ("Milton", "")}, {
+        "1869": ("LUIZ SERGIO DE SOUZA", "ALMOXARIFADO"), "LOSOUZA": ("LUIZ SERGIO DE SOUZA", "ALMOXARIFADO"),
+        "6109": ("GABRIELE REIS DE JESUS", "COE - TRIBUTÁRIO"), "7": ("MILTON DIAS", "CSC"), "8": ("GABRIELE ALVES", "")})
+    assert [p.nome(u) for u in ("LOSOUZA", "6109", "7", "8", "9999", "RFCUSER")] == \
+        ["Luiz Sergio", "Gabriele", "Milton D.", "Gabriele A.", "Sem cadastro", "Recebimento"]
+    assert (p.setor("6109"), p.setor("7"), p.setor("9999")) == ("Tributário", "CSC", "")
+    assert D.sem_cadastro(_mb51(LINHAS), DIA, D.Pessoas(CAD)) == [("9999", 1, 10.0)]
 
 
 def test_hora_aparece_e_ordena_so_quando_a_mb51_traz():
@@ -76,3 +95,12 @@ def test_regravar_sem_zmm_preserva_a_lista_de_endereco(tmp_path):
     D.gravar_dia(str(tmp_path), mb, DIA, CAD)
     assert len(D.ler_dia(str(tmp_path), "2026-12-18")["sem_endereco"]) == 1
     assert D.ler_dia(str(tmp_path), "2026-01-01") is None
+
+
+def test_mrp_zero_igual_ao_indicador_com_saidas_recentes_primeiro():
+    antigo = (DIA - datetime.timedelta(days=90), "D009", "201", 700.0, -1, -1.0, None, 6036, None, None)
+    zmm = _zmm([(700.0, 0, 0, "A1"), (100.0, 0, 0, None), (200.0, 3, 9.0, "A2")])
+    itens = D.montar_dia(_mb51([*LINHAS, antigo]), DIA, CAD, zmm)["mrp_zero"]
+    assert len(itens) == indicadores.itens_mrp_saldo_zero(zmm)
+    assert [(i["m"], i["n"], i["s"]) for i in itens] == [("100", 1, "2026-12-18"), ("700", 0, "")]
+    assert D.montar_dia(_mb51(LINHAS), DIA, CAD)["mrp_zero"] is None
