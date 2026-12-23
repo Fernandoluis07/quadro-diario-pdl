@@ -25,14 +25,14 @@
        8 cores escolhidas e validadas com o método do skill de dataviz (checagem de daltonismo
        via simulação Machado-Oliveira-Fernandes + distância OKLab): nenhum par que fica
        fisicamente vizinho no grid de 5 colunas cai abaixo do piso de separação. */
-    --ind-blue:#1a73f0;    --ind-blue-bg:#e3f0ff;
-    --ind-green:#109a2e;   --ind-green-bg:#e1f6e3;
-    --ind-red:#f03c3c;     --ind-red-bg:#ffe6e3;
-    --ind-violet:#5a3fd6;  --ind-violet-bg:#ece9ff;
-    --ind-orange:#ff6420;  --ind-orange-bg:#ffe9dd;
-    --ind-aqua:#0ab47a;    --ind-aqua-bg:#dcf8ec;
-    --ind-yellow:#f2a200;  --ind-yellow-bg:#fff0cf;
-    --ind-magenta:#ef5a96; --ind-magenta-bg:#ffe4ef;
+    --ind-blue:#2a78d6;    --ind-blue-bg:#d9efff;
+    --ind-green:#008300;   --ind-green-bg:#dcf5da;
+    --ind-red:#e34948;     --ind-red-bg:#ffe2de;
+    --ind-violet:#4a3aa7;  --ind-violet-bg:#e8eaff;
+    --ind-orange:#eb6834;  --ind-orange-bg:#ffe4d6;
+    --ind-aqua:#1baf7a;    --ind-aqua-bg:#d3f7e4;
+    --ind-yellow:#eda100;  --ind-yellow-bg:#ffe9cc;
+    --ind-magenta:#e87ba4; --ind-magenta-bg:#ffe1ed;
   }
   html, body{height:100%; overflow:hidden;}
   *{box-sizing:border-box; margin:0; padding:0;}
@@ -150,18 +150,6 @@
   .card.ci-aqua .icon-badge{background:var(--ind-aqua-bg); color:var(--ind-aqua);}
   .card.ci-yellow .icon-badge{background:var(--ind-yellow-bg); color:var(--ind-yellow);}
   .card.ci-magenta .icon-badge{background:var(--ind-magenta-bg); color:var(--ind-magenta);}
-
-  /* cores mais vivas nos 20 cards: faixa da cor no topo e ícone cheio (pedido de Fernando 2026-12-22) */
-  .card[class*="ci-"]{border-top:4px solid var(--cor-card);}
-  .card[class*="ci-"] .icon-badge{background:var(--cor-card); color:#fff;}
-  .card.ci-blue{--cor-card:var(--ind-blue);}
-  .card.ci-green{--cor-card:var(--ind-green);}
-  .card.ci-red{--cor-card:var(--ind-red);}
-  .card.ci-violet{--cor-card:var(--ind-violet);}
-  .card.ci-orange{--cor-card:var(--ind-orange);}
-  .card.ci-aqua{--cor-card:var(--ind-aqua);}
-  .card.ci-yellow{--cor-card:var(--ind-yellow);}
-  .card.ci-magenta{--cor-card:var(--ind-magenta);}
 
   /* ---------- Coluna de painéis (lateral direita) ---------- */
   /* largura travada; único conteúdo agora é o grupo de 3 (Pontos de Atenção/Avisos
@@ -1283,8 +1271,8 @@ const COLOR_HEX = { green:'#0fa858', orange:'#f0900f', red:'#ea3826', purple:'#7
    risco (orange-yellow, orange-magenta, orange-red, orange-green) ficar fisicamente vizinha no
    grid de 5 colunas — ver mapeamento card a card abaixo. */
 const IND_COLOR_HEX = {
-  blue:'#1a73f0', green:'#109a2e', red:'#f03c3c', violet:'#5a3fd6',
-  orange:'#ff6420', aqua:'#0ab47a', yellow:'#f2a200', magenta:'#ef5a96',
+  blue:'#2a78d6', green:'#008300', red:'#e34948', violet:'#4a3aa7',
+  orange:'#eb6834', aqua:'#1baf7a', yellow:'#eda100', magenta:'#e87ba4',
 };
 
 /* dados fixos/fictícios — Fase 1a. Fase 1b substitui isto por leitura do JSON real.
