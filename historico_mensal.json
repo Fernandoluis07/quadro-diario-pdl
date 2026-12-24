@@ -4106,21 +4106,21 @@
     }
   },
   "2026-12": {
-    "linhas_atendidas_mes": 818,
-    "valor_atendido_mes": -911308.93,
-    "reservas_mes": 527,
-    "ordens_mes": 243,
+    "linhas_atendidas_mes": 861,
+    "valor_atendido_mes": -918597.45,
+    "reservas_mes": 541,
+    "ordens_mes": 271,
     "intercompany_mes": 20,
     "transferencias_mes": 28,
-    "diversos_mes": 0,
+    "diversos_mes": 1,
     "top5_centro_custo": [
       {
         "centro_custo": "2003PRD",
-        "qtd": 120
+        "qtd": 122
       },
       {
         "centro_custo": "2003REC",
-        "qtd": 105
+        "qtd": 106
       },
       {
         "centro_custo": "2003UTL",
@@ -4128,25 +4128,25 @@
       },
       {
         "centro_custo": "2003MEC",
-        "qtd": 59
+        "qtd": 66
       },
       {
         "centro_custo": "2003LAB",
-        "qtd": 36
+        "qtd": 38
       }
     ],
     "notas_recebidas_mes": 193,
     "valor_recebido_mes": 1179141.47,
-    "inventario_rotativo_mes": 982,
+    "inventario_rotativo_mes": 1023,
     "estornos_qtd_mes": 38,
     "estornos_valor_mes": 116114.48,
     "comparativo": {
       "D009": {
-        "linhas_atendidas": 818,
+        "linhas_atendidas": 861,
         "notas_recebidas": 193,
         "estornos_qtd": 38,
-        "inventario_rotativo": 982,
-        "valor_atendido": 911308.93,
+        "inventario_rotativo": 1023,
+        "valor_atendido": 918597.45,
         "valor_estornado": 116114.48,
         "valor_recebido": 1179141.47,
         "diario": {
@@ -4172,7 +4172,8 @@
             0,
             0,
             58,
-            23
+            23,
+            43
           ],
           "notas_recebidas": [
             54,
@@ -4196,6 +4197,7 @@
             1,
             0,
             5,
+            0,
             0
           ],
           "estornos_qtd": [
@@ -4220,7 +4222,8 @@
             0,
             0,
             4,
-            1
+            1,
+            0
           ],
           "inventario_rotativo": [
             97,
@@ -4244,7 +4247,8 @@
             4,
             0,
             51,
-            20
+            20,
+            41
           ],
           "valor_atendido": [
             3735.74,
@@ -4268,7 +4272,8 @@
             0.0,
             0.0,
             80621.91,
-            2430.65
+            2430.65,
+            7288.52
           ],
           "valor_estornado": [
             0.0,
@@ -4292,7 +4297,8 @@
             0.0,
             0.0,
             27405.05,
-            71.57
+            71.57,
+            0.0
           ],
           "valor_recebido": [
             289601.19,
@@ -4316,16 +4322,17 @@
             0.0,
             0.0,
             40107.76,
+            0.0,
             0.0
           ]
         }
       },
       "D016": {
-        "linhas_atendidas": 20,
+        "linhas_atendidas": 22,
         "notas_recebidas": 7,
         "estornos_qtd": 1,
-        "inventario_rotativo": 25,
-        "valor_atendido": 477700.43,
+        "inventario_rotativo": 27,
+        "valor_atendido": 481120.86,
         "valor_estornado": 423.1,
         "valor_recebido": 174388.98,
         "diario": {
@@ -4351,7 +4358,8 @@
             0,
             0,
             0,
-            0
+            0,
+            2
           ],
           "notas_recebidas": [
             1,
@@ -4375,6 +4383,7 @@
             0,
             0,
             0,
+            0,
             0
           ],
           "estornos_qtd": [
@@ -4386,6 +4395,7 @@
             0,
             0,
             1,
+            0,
             0,
             0,
             0,
@@ -4423,7 +4433,8 @@
             0,
             0,
             0,
-            0
+            0,
+            2
           ],
           "valor_atendido": [
             0.0,
@@ -4447,7 +4458,8 @@
             0.0,
             0.0,
             0.0,
-            0.0
+            0.0,
+            3420.43
           ],
           "valor_estornado": [
             0.0,
@@ -4458,6 +4470,7 @@
             0.0,
             0.0,
             423.1,
+            0.0,
             0.0,
             0.0,
             0.0,
@@ -4492,6 +4505,7 @@
             0.0,
             0.0,
             21490.84,
+            0.0,
             0.0,
             0.0,
             0.0,
